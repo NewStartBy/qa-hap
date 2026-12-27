@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
+import { readQaProxy } from './scripts/qa-proxy-config.mjs';
 
 /**
  * Read environment variables from file.
@@ -8,23 +9,6 @@ import { defineConfig, devices } from '@playwright/test';
 // import dotenv from 'dotenv';
 // import path from 'path';
 // dotenv.config({ path: path.resolve(__dirname, '.env') });
-
-const readQaProxy = () => {
-  const { QA_PROXY_PORT, QA_PROXY_PASSWORD } = process.env;
-  if (QA_PROXY_PORT === undefined && QA_PROXY_PASSWORD === undefined) return undefined;
-
-  if (!QA_PROXY_PORT || !/^[1-9]\d{0,4}$/.test(QA_PROXY_PORT) || Number(QA_PROXY_PORT) > 65535 || !QA_PROXY_PASSWORD) {
-    throw new Error('Для qa-proxy нужны действительный QA_PROXY_PORT и временный QA_PROXY_PASSWORD.');
-  }
-
-  return {
-    server: `http://127.0.0.1:${QA_PROXY_PORT}`,
-    username: 'qa',
-    password: QA_PROXY_PASSWORD,
-    // example.spec.js opens the public Playwright documentation.
-    bypass: 'playwright.dev',
-  };
-};
 
 const qaProxy = readQaProxy();
 
