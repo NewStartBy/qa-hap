@@ -52,6 +52,6 @@ jobs:
       - name: Fetch the Platform qa-proxy client
         env:
           QA_PROXY_CLIENT_SHA256: 20d25f4e0352487ad07046f97b9b3fe840a978442bd849a5a9974cf2c3ce385a
-        run: node .github/scripts/fetch-qa-proxy.mjs
+        run: bun .github/scripts/fetch-qa-proxy.mjs
       - name: Run Playwright through qa-proxy
-        run: node "$RUNNER_TEMP/hap-qa-proxy.mjs"
+        run: bun "$RUNNER_TEMP/hap-qa-proxy.mjs"

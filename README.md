@@ -4,7 +4,7 @@ Playwright проверяет HAP Stage в Chromium, Firefox и WebKit. Лока
 
 ## Подготовка
 
-Понадобятся Git, Node.js и Platform Access версии 0.4.0 или новее. Для обновления Platform Access выбери аккаунт GitHub с доступом к приватному репозиторию `NewStartBy/platform`. Для входа на стенд нужны роль QA или администратора и доступ к HAP Stage.
+Понадобятся Git, Bun 1.5.0 и Platform Access версии 0.4.0 или новее. Для обновления Platform Access выбери аккаунт GitHub с доступом к приватному репозиторию `NewStartBy/platform`. Для входа на стенд нужны роль QA или администратора и доступ к HAP Stage.
 
 ```sh
 platform-access update
@@ -20,11 +20,11 @@ platform-access status
 ```sh
 git clone https://github.com/NewStartBy/qa-hap.git
 cd qa-hap
-npm ci
-npx playwright install
+bun install --frozen-lockfile --ignore-scripts
+bun run browsers:install
 ```
 
-Если `qa-hap` уже есть на компьютере, обнови `main` и выполни команды установки из каталога репозитория.
+Если `qa-hap` уже есть на компьютере, обнови `main` и выполни команды установки из каталога репозитория. Если используешь [mise](https://mise.jdx.dev/getting-started.html) версии 2026.12.19 или новее, выполни `mise install` и `mise run setup`.
 
 ## Локальный запуск
 
@@ -34,10 +34,10 @@ npx playwright install
 platform-access qa-proxy --project hap
 ```
 
-Во втором терминале из каталога `qa-hap` запусти Playwright привычной командой.
+Во втором терминале из каталога `qa-hap` запусти Playwright через Bun.
 
 ```sh
-npx playwright test
+bun run test
 ```
 
 Playwright автоматически получает адрес и временный пароль активного прокси от Platform Access. Запускай оба терминала под одним пользователем в одной ОС. Например, если `platform-access.exe` запущен в Windows, запускай Playwright в Windows тоже. Для остановки туннеля нажми **Ctrl+C** в первом терминале.
@@ -45,22 +45,11 @@ Playwright автоматически получает адрес и време�
 Чтобы выполнить одну проверку API в Chromium, укажи проект и номер сценария.
 
 ```sh
-npx playwright test --project=chromium --grep "TC_029:"
+bun run test --project=chromium --grep "TC_029:"
 ```
 
-## Запуск через Bun и mise
-
-Установи [mise](https://mise.jdx.dev/getting-started.html) версии 2026.12.19 или новее. Из каталога `qa-hap` установи закреплённые версии Bun и Node.js, зависимости и браузеры.
-
-```sh
-mise install
-mise run setup
-```
-
-Запусти `platform-access qa-proxy --project hap` в первом терминале. Во втором терминале из каталога `qa-hap` выполни `mise run test`. Если Bun и Node.js уже установлены, доступны команды `bun install --frozen-lockfile`, `bun run browsers:install` и `bun run test`.
-
-При изменении зависимостей обновляй оба lock-файла, `package-lock.json` и `bun.lock`.
+Если используешь mise, запусти `mise run test` во втором терминале. При изменении зависимостей обновляй `bun.lock`.
 
 ## GitHub Actions
 
-GitHub Actions устанавливает версии из `.mise.toml` и зависимости из `bun.lock`. Push в `main` запускает полный прогон через OIDC и `qa-proxy`. В pull request проверяется конфигурация и обнаружение тестов. Результат доступен в разделе [Actions](https://github.com/NewStartBy/qa-hap/actions/workflows/playwright.yml).
+GitHub Actions устанавливает Bun из `.mise.toml` и зависимости из `bun.lock`. Push в `main` запускает полный прогон через OIDC и `qa-proxy`. В pull request проверяется конфигурация и обнаружение тестов. Результат доступен в разделе [Actions](https://github.com/NewStartBy/qa-hap/actions/workflows/playwright.yml).

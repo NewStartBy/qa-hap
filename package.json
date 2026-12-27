@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "browsers:install": "playwright install",
-    "test": "playwright test",
-    "test:list": "playwright test --list"
+    "browsers:install": "bun --bun playwright install",
+    "test": "bun --bun playwright test",
+    "test:list": "bun --bun playwright test --list"
   },
   "keywords": [],
   "author": "",
