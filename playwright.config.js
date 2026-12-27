@@ -9,6 +9,25 @@ import { defineConfig, devices } from '@playwright/test';
 // import path from 'path';
 // dotenv.config({ path: path.resolve(__dirname, '.env') });
 
+const readQaProxy = () => {
+  const { QA_PROXY_PORT, QA_PROXY_PASSWORD } = process.env;
+  if (QA_PROXY_PORT === undefined && QA_PROXY_PASSWORD === undefined) return undefined;
+
+  if (!QA_PROXY_PORT || !/^[1-9]\d{0,4}$/.test(QA_PROXY_PORT) || Number(QA_PROXY_PORT) > 65535 || !QA_PROXY_PASSWORD) {
+    throw new Error('Для qa-proxy нужны действительный QA_PROXY_PORT и временный QA_PROXY_PASSWORD.');
+  }
+
+  return {
+    server: `http://127.0.0.1:${QA_PROXY_PORT}`,
+    username: 'qa',
+    password: QA_PROXY_PASSWORD,
+    // example.spec.js opens the public Playwright documentation.
+    bypass: 'playwright.dev',
+  };
+};
+
+const qaProxy = readQaProxy();
+
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
@@ -23,14 +42,15 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: qaProxy ? 'line' : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    trace: qaProxy ? 'off' : 'on-first-retry',
+    ...(qaProxy ? { proxy: qaProxy } : {}),
   },
 
   /* Configure projects for major browsers */
