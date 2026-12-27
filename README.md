@@ -48,6 +48,19 @@ Playwright автоматически получает адрес и време�
 npx playwright test --project=chromium --grep "TC_029:"
 ```
 
+## Запуск через Bun и mise
+
+Установи [mise](https://mise.jdx.dev/getting-started.html) версии 2026.12.19 или новее. Из каталога `qa-hap` установи закреплённые версии Bun и Node.js, зависимости и браузеры.
+
+```sh
+mise install
+mise run setup
+```
+
+Запусти `platform-access qa-proxy --project hap` в первом терминале. Во втором терминале из каталога `qa-hap` выполни `mise run test`. Если Bun и Node.js уже установлены, доступны команды `bun install --frozen-lockfile`, `bun run browsers:install` и `bun run test`.
+
+При изменении зависимостей обновляй оба lock-файла, `package-lock.json` и `bun.lock`.
+
 ## GitHub Actions
 
-Push в `main` запускает полный прогон через OIDC и `qa-proxy`. В pull request проверяется конфигурация и обнаружение тестов. Результат доступен в разделе [Actions](https://github.com/NewStartBy/qa-hap/actions/workflows/playwright.yml).
+GitHub Actions устанавливает версии из `.mise.toml` и зависимости из `bun.lock`. Push в `main` запускает полный прогон через OIDC и `qa-proxy`. В pull request проверяется конфигурация и обнаружение тестов. Результат доступен в разделе [Actions](https://github.com/NewStartBy/qa-hap/actions/workflows/playwright.yml).

@@ -1,0 +1,13 @@
+min_version = { soft = "2026.12.19" }
+
+[tools]
+bun = "1.5.0"
+node = "26.15.1"
+
+[tasks.setup]
+description = "Установить зависимости и браузеры Playwright"
+run = ["bun install --frozen-lockfile --ignore-scripts", "bun run browsers:install"]
+
+[tasks.test]
+description = "Запустить Playwright"
+run = "bun run test"
