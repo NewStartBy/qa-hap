@@ -1,9 +1,15 @@
 import dotenv from 'dotenv';
-dotenv.config(); // Загружаем переменные из локального файла .env
+dotenv.config();
+
+const clean = (v) => (v || '').replace(/^['"]|['"]$/g, '').replace(/[\r\n]+/g, '').trim();
 
 export const config = {
   baseUrl: 'https://stage-api.batumi.win/hap',
-  
-  // Берем токен из переменной окружения (process.env.PLATFORM_TOKEN)
-  platformToken: process.env.PLATFORM_TOKEN || 'ТОКЕН_НЕ_УСТАНОВЛЕН'
+  platformToken: clean(process.env.PLATFORM_TOKEN),
+
+  accessToken: clean(process.env.HAP_USER_ACCESS_TOKEN),
+  refreshToken: clean(process.env.HAP_USER_REFRESH_TOKEN),
+  expiredRefreshToken: clean(process.env.EXPIRED_REFRESH_TOKEN),
+  expiredTurnstileToken: clean(process.env.EXPIRED_TURNSTILE_TOKEN),
+  registrationToken: clean(process.env.REGISTRATION_TOKEN)
 };

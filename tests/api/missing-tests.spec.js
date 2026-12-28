@@ -182,31 +182,31 @@ test.describe('API: /api/auth/registration/complete/ - Недостающие', 
   });
 
   test('TC_100: Лишнее поле в теле', async ({ request }) => {
-    const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
-      data: { agreement: true, extra: 'x' }, 
-      headers: { ...getHeaders(), 'X-Registration-Token': 'dummy' }
-    });
-    expect(response.status()).toBe(400);
-    expect((await response.json()).code).toBe('VALIDATION_ERROR');
+  const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
+    data: { agreement: true, extra: 'x' },
+    headers: { ...getHeaders(), 'X-Registration-Token': config.registrationToken }
   });
+  expect(response.status()).toBe(400);
+  expect((await response.json()).code).toBe('VALIDATION_ERROR');
+ });
 
   test('TC_106: Access-токен вместо registration_token', async ({ request }) => {
-    const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
-      data: { agreement: true },
-      headers: { ...getHeaders(), 'X-Registration-Token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy' }
-    });
-    expect(response.status()).toBe(401);
-    expect((await response.json()).code).toBe('INVALID_TOKEN');
+  const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
+    data: { agreement: true },
+    headers: { ...getHeaders(), 'X-Registration-Token': config.accessToken }
   });
+  expect(response.status()).toBe(401);
+  expect((await response.json()).code).toBe('INVALID_TOKEN');
+ });
 
   test('TC_107: Registration_token передан в другом заголовке', async ({ request }) => {
-    const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
-      data: { agreement: true },
-      headers: { ...getHeaders(), 'X-AUTH-TOKEN': 'dummy' } // Передали в X-AUTH-TOKEN
-    });
-    expect(response.status()).toBe(401);
-    expect((await response.json()).code).toBe('MISSING_TOKEN');
+  const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
+    data: { agreement: true },
+    headers: { ...getHeaders(), 'X-AUTH-TOKEN': config.registrationToken }
   });
+  expect(response.status()).toBe(401);
+  expect((await response.json()).code).toBe('MISSING_TOKEN');
+ });
 
   test.skip('TC_091: Структура access-токена после регистрации', async ({ request }) => { /* TODO */ });
   test.skip('TC_092: Токены после регистрации рабочие', async ({ request }) => { /* TODO */ });

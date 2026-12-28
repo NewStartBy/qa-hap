@@ -75,15 +75,15 @@ test.describe('API: /api/auth/token/refresh/ - Обновление токено
 
   // ТЕСТ-КЕЙС: TC_027 (Access-токен вместо refresh)
   test('TC_027: Access-токен вместо refresh', async ({ request }) => {
-    const response = await request.post(`${config.baseUrl}/api/auth/token/refresh/`, {
-      data: { refresh: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy_access' }, 
-      headers: getHeaders()
-    });
-    const body = await response.json();
-    
-    expect(response.status()).toBe(401);
-    expect(body.code).toBe('INVALID_TOKEN');
+  const response = await request.post(`${config.baseUrl}/api/auth/token/refresh/`, {
+    data: { refresh: config.accessToken },
+    headers: getHeaders()
   });
+  const body = await response.json();
+
+  expect(response.status()).toBe(401);
+  expect(body.code).toBe('INVALID_TOKEN');
+});
 });
 
 // =====================================================================

@@ -60,13 +60,13 @@ test.describe('API: /api/auth/token/refresh/', () => {
 
   // ✅ ЭТИ ТЕСТЫ МОЖНО ЗАПУСКАТЬ (Валидация)
   test('TC_025: Истекший refresh-токен (проверка структуры)', async ({ request }) => {
-    // Мы отправляем фейковый токен, сервер должен сказать, что он невалиден или истек
-    const response = await request.post(`${config.baseUrl}/api/auth/token/refresh/`, {
-      data: { refresh: 'expired.dummy.token' }, headers: getHeaders()
-    });
-    expect(response.status()).toBe(401);
-    expect((await response.json()).code).toBe('INVALID_TOKEN'); // или TOKEN_EXPIRED
+  const response = await request.post(`${config.baseUrl}/api/auth/token/refresh/`, {
+    data: { refresh: config.expiredRefreshToken },
+    headers: getHeaders()
   });
+  expect(response.status()).toBe(401);
+  expect((await response.json()).code).toBe('INVALID_TOKEN'); // или TOKEN_EXPIRED
+});
 
   // ⏸️ ТРЕБУЕТСЯ ОТ РАЗРАБОТЧИКА: Валидный токен.
   test.skip('TC_013: Успешное обновление пары токенов', async ({ request }) => {
@@ -158,12 +158,13 @@ test.describe('API: /api/auth/otp/request/', () => {
 
   // ✅ МОЖНО ЗАПУСКАТЬ
   test('TC_047: Истекший turnstile_token', async ({ request }) => {
-    const response = await request.post(`${config.baseUrl}/api/auth/otp/request/`, {
-      data: { email: 'test@example.com', turnstile_token: 'EXPIRED_TOKEN' }, headers: getHeaders()
-    });
-    expect(response.status()).toBe(400);
-    expect((await response.json()).code).toBe('EXPIRED_TOKEN');
+  const response = await request.post(`${config.baseUrl}/api/auth/otp/request/`, {
+    data: { email: 'test@example.com', turnstile_token: config.expiredTurnstileToken },
+    headers: getHeaders()
   });
+  expect(response.status()).toBe(400);
+  expect((await response.json()).code).toBe('EXPIRED_TOKEN');
+});
 
   test.skip('TC_052: Повторный запрос в пределах cooldown (429)', async ({ request }) => {
     // TODO: Нужно дважды подряд (менее чем через 60 сек) вызвать успешный запрос (TC_037).
