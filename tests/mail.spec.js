@@ -8,5 +8,5 @@ test('Проверка входа в почту Mailpit', async ({ page }) => {
   await page.waitForTimeout(2000);
   
   // Делаем скриншот, чтобы доказать, что мы там были
-  await page.screenshot({ path: 'mail-page.png' });
+  await page.screenshot({ path: 'test-results/mail-page.png' });
 });

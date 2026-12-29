@@ -10,15 +10,8 @@ const getHeaders = () => ({
 // БЛОК 1: LOGOUT (Недостающие)
 // =====================================================================
 test.describe('API: /api/auth/logout/ - Недостающие', () => {
-  const authHeaders = {
-    ...getHeaders(),
-    'X-AUTH-TOKEN': 'REAL_ACCESS_TOKEN',
-    'X-REFRESH-TOKEN': 'REAL_REFRESH_TOKEN'
-  };
 
   test.skip('TC_005: Дублирующийся заголовок X-REFRESH-TOKEN', async ({ request }) => {
-    // Playwright не поддерживает дублирование заголовков напрямую в объекте, 
-    // поэтому используется массив формата { name, value }.
     const response = await request.post(`${config.baseUrl}/api/auth/logout/`, {
       headers: [
         { name: 'X-Platform-Authorization', value: `Bearer ${config.platformToken}` },
@@ -44,7 +37,7 @@ test.describe('API: /api/auth/logout/ - Недостающие', () => {
   });
 
   test.skip('TC_010: Повторный logout с отозванным refresh', async ({ request }) => {
-    // TODO: Сначала успешный logout, затем повторный с теми же токенами. Ожидаем TOKEN_REVOKED.
+    // TODO: Ожидаем TOKEN_REVOKED.
   });
 
   test.skip('TC_012: Внутренняя ошибка сервера (500)', async ({ request }) => {
@@ -58,15 +51,15 @@ test.describe('API: /api/auth/logout/ - Недостающие', () => {
 test.describe('API: /api/auth/token/refresh/ - Недостающие', () => {
   
   test.skip('TC_014: Структура access-токена в ответе', async ({ request }) => {
-    // TODO: Нужен реальный refresh, декодируем JWT и проверяем payload (sub, user).
+    // TODO: Декодируем JWT и проверяем payload (sub, user).
   });
 
   test.skip('TC_016: Новый refresh-токен работает', async ({ request }) => {
-    // TODO: Берем новый refresh из предыдущего теста и делаем запрос. Ожидаем 200 OK.
+    // TODO: Используем новый refresh. Ожидаем 200 OK.
   });
 
   test.skip('TC_026: Refresh, отозванный через logout', async ({ request }) => {
-    // TODO: Логинимся, делаем logout, пытаемся использовать старый refresh. Ожидаем TOKEN_REVOKED.
+    // TODO: Ожидаем TOKEN_REVOKED.
   });
 
   test.skip('TC_028: Внутренняя ошибка сервера (500)', async ({ request }) => {
@@ -111,10 +104,8 @@ test.describe('API: /api/auth/turnstile/ - Недостающие', () => {
 test.describe('API: /api/auth/otp/request/ - Недостающие', () => {
 
   test('TC_051: Запрос без тела или с некорректным JSON', async ({ request }) => {
-    // Без тела
     const res1 = await request.post(`${config.baseUrl}/api/auth/otp/request/`, { headers: getHeaders() });
     expect(res1.status()).toBe(400);
-    // С битым JSON
     const res2 = await request.post(`${config.baseUrl}/api/auth/otp/request/`, {
       data: '{"email": ', headers: getHeaders()
     });
@@ -122,12 +113,11 @@ test.describe('API: /api/auth/otp/request/ - Недостающие', () => {
   });
 
   test.skip('TC_049: Повторное использование turnstile_token', async ({ request }) => {
-    // TODO: Нужен валидный turnstile, который уже был использован. Ожидаем INVALID_TOKEN.
+    // TODO: Ожидаем INVALID_TOKEN.
   });
 
   test.skip('TC_054: Запрос без заголовков авторизации', async ({ request }) => {
-    // TODO: Согласно Swagger, этот эндпоинт (в старых версиях) мог не требовать Platform-токен. 
-    // Сейчас Stage требует его. Тест пропускаем во избежание ложных падений.
+    // TODO: Сейчас Stage требует Platform-токен.
   });
 
   test.skip('TC_055: Внутренняя ошибка сервера (500)', async ({ request }) => {
@@ -182,31 +172,31 @@ test.describe('API: /api/auth/registration/complete/ - Недостающие', 
   });
 
   test('TC_100: Лишнее поле в теле', async ({ request }) => {
-  const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
-    data: { agreement: true, extra: 'x' },
-    headers: { ...getHeaders(), 'X-Registration-Token': config.registrationToken }
+    const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
+      data: { agreement: true, extra: 'x' },
+      headers: { ...getHeaders(), 'X-Registration-Token': config.registrationToken }
+    });
+    expect(response.status()).toBe(400);
+    expect((await response.json()).code).toBe('VALIDATION_ERROR');
   });
-  expect(response.status()).toBe(400);
-  expect((await response.json()).code).toBe('VALIDATION_ERROR');
- });
 
   test('TC_106: Access-токен вместо registration_token', async ({ request }) => {
-  const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
-    data: { agreement: true },
-    headers: { ...getHeaders(), 'X-Registration-Token': config.accessToken }
+    const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
+      data: { agreement: true },
+      headers: { ...getHeaders(), 'X-Registration-Token': config.accessToken }
+    });
+    expect(response.status()).toBe(401);
+    expect((await response.json()).code).toBe('INVALID_TOKEN');
   });
-  expect(response.status()).toBe(401);
-  expect((await response.json()).code).toBe('INVALID_TOKEN');
- });
 
   test('TC_107: Registration_token передан в другом заголовке', async ({ request }) => {
-  const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
-    data: { agreement: true },
-    headers: { ...getHeaders(), 'X-AUTH-TOKEN': config.registrationToken }
+    const response = await request.post(`${config.baseUrl}/api/auth/registration/complete/`, {
+      data: { agreement: true },
+      headers: { ...getHeaders(), 'X-AUTH-TOKEN': config.registrationToken }
+    });
+    expect(response.status()).toBe(401);
+    expect((await response.json()).code).toBe('MISSING_TOKEN');
   });
-  expect(response.status()).toBe(401);
-  expect((await response.json()).code).toBe('MISSING_TOKEN');
- });
 
   test.skip('TC_091: Структура access-токена после регистрации', async ({ request }) => { /* TODO */ });
   test.skip('TC_092: Токены после регистрации рабочие', async ({ request }) => { /* TODO */ });

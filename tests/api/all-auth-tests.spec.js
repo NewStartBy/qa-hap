@@ -75,21 +75,38 @@ test.describe('API: /api/auth/token/refresh/ - Обновление токено
 
   // ТЕСТ-КЕЙС: TC_027 (Access-токен вместо refresh)
   test('TC_027: Access-токен вместо refresh', async ({ request }) => {
-  const response = await request.post(`${config.baseUrl}/api/auth/token/refresh/`, {
-    data: { refresh: config.accessToken },
-    headers: getHeaders()
-  });
-  const body = await response.json();
+    const response = await request.post(`${config.baseUrl}/api/auth/token/refresh/`, {
+      data: { refresh: config.accessToken },
+      headers: getHeaders()
+    });
+    const body = await response.json();
 
-  expect(response.status()).toBe(401);
-  expect(body.code).toBe('INVALID_TOKEN');
-});
+    expect(response.status()).toBe(401);
+    expect(body.code).toBe('INVALID_TOKEN');
+  });
 });
 
 // =====================================================================
 // БЛОК 2: ЗАВЕРШЕНИЕ СЕССИИ (POST /api/auth/logout/)
 // =====================================================================
 test.describe('API: /api/auth/logout/ - Выход из системы', () => {
+
+  // ТЕСТ-КЕЙС: TC_001 (Успешное завершение JWT-сессии)
+  test.skip('TC_001: Успешное завершение JWT-сессии', async ({ request }) => {
+    // TODO: Когда появятся/будут подставлены реальные токены, раскомментировать
+    /*
+    const response = await request.post(`${config.baseUrl}/api/auth/logout/`, {
+      headers: {
+        ...getHeaders(),
+        'X-AUTH-TOKEN': config.accessToken,
+        'X-REFRESH-TOKEN': config.refreshToken
+      }
+    });
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(body).toEqual({});
+    */
+  });
 
   // ТЕСТ-КЕЙС: TC_002 (Отсутствует заголовок X-AUTH-TOKEN)
   test('TC_002: Отсутствует заголовок X-AUTH-TOKEN', async ({ request }) => {
@@ -119,30 +136,17 @@ test.describe('API: /api/auth/logout/ - Выход из системы', () => {
     expect(response.status()).toBe(401);
     expect(body.code).toBe('MISSING_X_REFRESH_TOKEN');
   });
-
-  // ⚠️ ТРЕБУЕТСЯ ОТ РАЗРАБОТЧИКА: Для остальных тестов (TC_001, TC_004, TC_006 и т.д.) 
-  // нужны РЕАЛЬНЫЕ X-AUTH-TOKEN и X-REFRESH-TOKEN, чтобы проверить успешный logout или невалидные токены.
-  test.skip('TC_001: Успешное завершение JWT-сессии', async ({ request }) => {
-    // TODO: Когда разраб даст реальные токены, раскомментировать код ниже
-    /*
-    const response = await request.post(`${config.baseUrl}/api/auth/logout/`, {
-      headers: {
-        ...getHeaders(),
-        'X-AUTH-TOKEN': 'ВСТАВИТЬ_РЕАЛЬНЫЙ_ACCESS',
-        'X-REFRESH-TOKEN': 'ВСТАВИТЬ_РЕАЛЬНЫЙ_REFRESH'
-      }
-    });
-    expect(response.status()).toBe(200);
-    const body = await response.json();
-    expect(body).toEqual({});
-    */
-  });
 });
 
 // =====================================================================
 // БЛОК 3: ЗАПРОС OTP (POST /api/auth/otp/request/)
 // =====================================================================
 test.describe('API: /api/auth/otp/request/ - Запрос OTP кода', () => {
+
+  // ТЕСТ-КЕЙС: TC_037 (Успешный запрос OTP-кода)
+  test.skip('TC_037: Успешный запрос OTP-кода', async ({ request }) => {
+    // TODO: Когда появится тестовый ключ капчи / Mailpit, написать код здесь
+  });
 
   // Массив с тестовыми данными для проверки email
   const invalidEmails = [
@@ -207,19 +211,22 @@ test.describe('API: /api/auth/otp/request/ - Запрос OTP кода', () => {
     expect(response.status()).toBe(400);
     expect(body.code).toBe('VALIDATION_ERROR'); // Строгая валидация схемы
   });
-
-  // ⚠️ ТРЕБУЕТСЯ ОТ РАЗРАБОТЧИКА: Позитивный тест TC_037, TC_039 и TC_054 (без токена) 
-  // Требует РЕАЛЬНЫЙ turnstile_token или тестовый ключ, который пропускает капчу.
-  test.skip('TC_037: Успешный запрос OTP-кода', async ({ request }) => {
-    // TODO: Когда разраб даст тестовый ключ капчи, написать код здесь
-    // Ожидаем 200 OK и поля: message, expires_in, resend_after, attempts_remaining
-  });
 });
 
 // =====================================================================
 // БЛОК 4: ПРОВЕРКА OTP (POST /api/auth/otp/verify/)
 // =====================================================================
 test.describe('API: /api/auth/otp/verify/ - Проверка OTP', () => {
+
+  // ТЕСТ-КЕЙС: TC_056 (Успешный вход существующего пользователя)
+  test.skip('TC_056: Успешный вход существующего пользователя', async ({ request }) => {
+    // TODO: Получить реальный OTP из Mailpit и ввести его
+  });
+
+  // ТЕСТ-КЕЙС: TC_061 (Неверный OTP-код)
+  test.skip('TC_061: Неверный OTP-код', async ({ request }) => {
+    // TODO: Запросить OTP, ввести неверный 6-значный код, ждать 400 INVALID_OTP
+  });
 
   // Набор тестов на невалидный формат code
   const invalidCodes = [
@@ -279,25 +286,17 @@ test.describe('API: /api/auth/otp/verify/ - Проверка OTP', () => {
     expect(response.status()).toBe(400);
     expect(body.code).toBe('VALIDATION_ERROR');
   });
-
-  // ⚠️ ТРЕБУЕТСЯ ОТ РАЗРАБОТЧИКА: Тесты с неверным OTP (TC_061, TC_063) 
-  // и успешным входом (TC_056, TC_059).
-  // Для них нужен реальный email, на который можно отправить код, и доступ к Mailpit.
-  test.skip('TC_061: Неверный OTP-код', async ({ request }) => {
-    // TODO: Когда разраб даст доступ к почте, написать тест, 
-    // где мы сначала запрашиваем OTP, потом вводим неверный код и ждем 400 INVALID_OTP
-  });
-
-  test.skip('TC_056: Успешный вход существующего пользователя', async ({ request }) => {
-    // TODO: Написать тест, где мы получаем реальный OTP из Mailpit и вводим его. 
-    // Ожидаем 200 OK, is_new_user: false, access и refresh.
-  });
 });
 
 // =====================================================================
 // БЛОК 5: ЗАВЕРШЕНИЕ РЕГИСТРАЦИИ (POST /api/auth/registration/complete/)
 // =====================================================================
 test.describe('API: /api/auth/registration/complete/ - Регистрация', () => {
+
+  // ТЕСТ-КЕЙС: TC_095 (Согласие не дано (agreement = false))
+  test.skip('TC_095: Согласие не дано (agreement = false)', async ({ request }) => {
+    // TODO: Нужен реальный registration_token
+  });
 
   // ТЕСТ-КЕЙС: TC_101 (Нет заголовка X-Registration-Token)
   test('TC_101: Нет заголовка X-Registration-Token', async ({ request }) => {
@@ -341,12 +340,4 @@ test.describe('API: /api/auth/registration/complete/ - Регистрация', 
     expect(response.status()).toBe(401);
     expect(body.code).toBe('INVALID_TOKEN');
   });
-
-  // ⚠️ ТРЕБУЕТСЯ ОТ РАЗРАБОТЧИКА: Позитивные тесты (TC_090, TC_095, TC_096).
-  // Требуют ВАЛИДНЫЙ {{REGISTRATION_TOKEN}}, который выдается только после реального прохождения OTP.
-  test.skip('TC_095: Согласие не дано (agreement = false)', async ({ request }) => {
-    // TODO: Когда получим рабочий токен, написать тест с agreement: false
-    // Ожидаем 400 BAD_REQUEST, code: AGREEMENT_REQUIRED
-  });
-
 });
